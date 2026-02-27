@@ -1,0 +1,5 @@
+# Local config with real workflow IDs and email addresses
+config.json
+
+# Claude Code local settings
+.claude/settings.local.json

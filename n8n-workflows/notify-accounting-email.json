@@ -1,0 +1,85 @@
+{
+  "name": "notify-accounting-email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notify-accounting-email",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst links = body.sharepoint_links\n  .map(l => `<li><a href=\"${l.sharepoint_url}\">${l.name}</a></li>`)\n  .join('\\n');\nreturn [{ json: { ...body, linksHtml: `<ul>${links}</ul>` } }];"
+      },
+      "id": "format-links",
+      "name": "Format Links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipients.join(', ') }}",
+        "subject": "=Invoice Ready — {{ $json.contract_name }} — {{ $json.sprint_number }}",
+        "message": "=<p>Hello,</p><p>The sprint deliverables for <strong>{{ $json.contract_name }}</strong> — <strong>{{ $json.sprint_number }}</strong> have been submitted and uploaded to SharePoint.</p><p><strong>Please submit the invoice for this sprint.</strong></p><p><strong>SharePoint Documents:</strong></p>{{ $json.linksHtml }}<p>Thanks,<br>Oddball Labs</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "send-email",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [640, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true }",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [860, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [{ "node": "Format Links", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Links": {
+      "main": [
+        [{ "node": "Send Email", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [{ "node": "Respond to Webhook", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1
+}

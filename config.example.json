@@ -1,0 +1,12 @@
+{
+  "n8n_workflows": {
+    "send_network_email": "WORKFLOW_ID",
+    "send_po_links_email": "WORKFLOW_ID",
+    "notify_accounting_email": "WORKFLOW_ID"
+  },
+  "defaults": {
+    "network_recipients": ["network-lead@example.com"],
+    "po_core_recipients": ["po@example.com", "cor@example.com"],
+    "accounting_recipients": ["accounting@example.com"]
+  }
+}
